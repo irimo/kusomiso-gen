@@ -1,4 +1,9 @@
 /* CSS file */
+@font-face
+{
+font-family: "ABE";
+src: url("abea.ttf") format("truetype");
+}
 body
 {
 background:#ffffff center bottom repeat-x fixed url(images/bg.png);
@@ -40,6 +45,18 @@ border:2px solid #ffffff;
 font-size:80%;
 color:#cccccc;
 }
+#status:empty
+{
+display:none;
+}
+#status:not(:empty)
+{
+display:inline-block;
+padding:6px 12px;
+background-color:#000000;
+color:#ffffff;
+font-weight:bold;
+}
 #ifr
 {
 width:100%;
@@ -49,9 +66,14 @@ margin:30px;
 .fileform
 {
 margin-top:40px;
-height:50px;
+min-height:50px;
 width:auto;
 text-align:left;
+}
+.fileform .file-row
+{
+display:flex;
+align-items:stretch;
 }
 .fileform .explain
 {
@@ -60,12 +82,10 @@ border-top:1px solid #ffffff;
 border-bottom:1px solid #ffffff;
 border-right:0px solid #ffffff;
 padding:4px 20px;
-vertical-align:center;
-height:100%;
+box-sizing:border-box;
 color:#ffffff;
 background-color:#000000;
 filter:alpha(opacity=50);
-float:left;
 }
 .fileform .formdiv
 {
@@ -74,13 +94,9 @@ border-bottom:1px solid #ffffff;
 border-left:1px dashed #ffffff;
 border-right:1px solid #ffffff;
 padding:4px 20px;
-vertical-align:center;
-height:100%;
-float:left;
-}
-.divclr
-{
-clear:all;
+box-sizing:border-box;
+display:flex;
+align-items:center;
 }
 .fileform .ext
 {
@@ -92,6 +108,9 @@ width:300px;
 }
 .fileform .sbmt
 {
+display:block;
+position:relative;
+z-index:1;
 width:200px;
 background-color:#CCCCCC;
 padding:1px;

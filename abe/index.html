@@ -1,52 +1,191 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+﻿<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml" lang="ja" xml:lang="ja">
 <head>
-<meta http-equiv="content-type" content="text/html; charset=shift-jis">
-<title>�����݂��W�F�l���[�^�[</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8">
+<title>くそみそジェネレーター</title>
 <link rel="stylesheet" type="text/css" href="abe.css">
 </head>
 <body>
-<div style="text-align:left">
-<font color="#FF0000"><strong>
-URL���ς��܂���!<br>
-http://mnlab.sakura.ne.jp/abe/<br>
-�u�b�N�}�[�N�Ȃǂ̕ύX�����肢���܂��B</strong></font></div>
 	<div class="canvas">
-	<h1><img src="images/logo.png" alt="�����݂��W�F�l���[�^�["/></h1>
+	<h1><img src="images/logo.png" alt="くそみそジェネレーター"/></h1>
 	<div id="caption">
-	<h2>���O�̂Ƃ��Ă����̉摜��<br />
-	��������܂݂�ɂ��Ă݂Ȃ����H</h2>
+	<h2>お前のとっておきの画像を<br>
+阿部さんまみれにしてみないか？</h2>
 	<hr size="1" noshade="noshade" />
-	��������܂݂�̉摜�����W�F�l���[�^�[�ł��B�����݂̂ō��܂����B<br />
-	�����摜��<strong>���쌠</strong>�́A����<strong>�摜�f�[�^�̎����傳�܂ɋA��</strong>���܂��B<br />
-	�����̉摜�Ȃ�<strong>���f�]�ڂ���</strong>�ł��B�@���̃y�[�W�̏Љ���劽�}�ł��I
+	阿部さんまみれの画像を作るジェネレーターです。勢いのみで作りました。<br>
+生成画像の著作権は、元の画像データの持ち主さまに帰属します。<br>
+自分の画像なら無断転載おｋです。　このページの紹介も大歓迎です！<br>
+<hr>
+	好きな画像をブラウザだけで加工できます。<br />
+	アップロードした画像はサーバーに送信されません。<br />
+	加工した画像はPNG形式で保存できます。
 	<hr size="1" noshade="noshade" />
 	</div>
-	<form enctype="multipart/form-data" method="POST" action="gen.php" target="after">
+	<form id="abe-form">
 	<div class="fileform">
+	<div class="file-row">
 	<div class="explain">
-	�摜�f�[�^<br />
-	<span class="ext">(�c1280px�ȉ��A��1024px�ȉ�)<br />
-	( jpg��png��gif )</span>
+	画像データ<br />
+	<span class="ext">(幅5000px以内、高さ5000px以内)<br />
+	( jpg・png・gif )</span>
 	</div>
 	<div class="formdiv">
-	<input type="file" name="userfile" value="" class="fle">
+	<input type="file" id="userfile" name="userfile" accept="image/jpeg,image/png,image/gif" class="fle">
 	</div>
-	<div class="divclr"></div>
-	<input type="submit" value="ABE�ϊ�(���H�J�n)" class="sbmt">
+	</div>
+	<input type="submit" value="ABE加工" class="sbmt">
 	</div>
 	</form>
-		<iframe name="after" id="ifr" src="null.html" allowtransparency="true" frameborder="0">�������Ǝv�������A���O�@�t���[���Ή��̃u���E�U�Ō���</iframe>
+	<p id="status" role="status"></p>
+	<button type="button" id="show-result" style="display:none">加工済み画像を表示</button>
+	<a id="download-result" style="display:none">加工済みPNGを保存</a>
+	<iframe name="after" id="ifr" src="null.html" allowtransparency="true" frameborder="0">インラインフレーム対応ブラウザで表示してください</iframe>
 	<br />
 	<div id="sign">
-	since�@2008.5.24�@�@���E����@������@�@<img src="count.php" alt="counter">
+	since 2008.5.24
 	</div>
-<div id="api">
-<strong>�P�[�^�C�ł����݂��摜����낤�I(2010.9.1 �V�@�\)</strong><br />
-���M�惁�[���A�h���X�Fm@open.niwango.jp�@+�@�摜�Y�t�@+�@�{���Fksms<br />
-�ŃP�[�^�C���烁�[���𑗂�ƁA�����݂��摜(���̃y�[�W�Ő��������摜�Ɠ�������)���Ԃ��Ă��܂��B<br />
-�����Ă݂ĂˁI
-</div>
 	</div>
+
+<script>
+(function () {
+	"use strict";
+
+	var form = document.getElementById("abe-form");
+	var input = document.getElementById("userfile");
+	var status = document.getElementById("status");
+	var showButton = document.getElementById("show-result");
+	var downloadLink = document.getElementById("download-result");
+	var iframe = document.getElementById("ifr");
+	var processedBlobUrl = null;
+
+	function showStatus(message) {
+		status.textContent = message;
+		status.scrollIntoView({ block: "nearest" });
+	}
+
+	form.addEventListener("submit", function (event) {
+		event.preventDefault();
+		processSelectedImage();
+	});
+
+	showButton.addEventListener("click", function () {
+		if (!processedBlobUrl) {
+			return;
+		}
+		iframe.src = processedBlobUrl;
+	});
+
+	function processSelectedImage() {
+		var file = input.files && input.files[0];
+		status.textContent = "";
+		showButton.style.display = "none";
+		downloadLink.style.display = "none";
+
+		if (!file) {
+			showStatus("画像を選択してください。");
+			return;
+		}
+
+		var hasSupportedMimeType = /^image\/(jpeg|png|gif)$/.test(file.type);
+		var hasSupportedExtension = /\.(jpe?g|png|gif)$/i.test(file.name);
+		if (!hasSupportedMimeType && !hasSupportedExtension) {
+			showStatus("JPEG・PNG・GIFの画像を選択してください。");
+			return;
+		}
+
+		var objectUrl = URL.createObjectURL(file);
+		var image = new Image();
+
+		image.onload = function () {
+			URL.revokeObjectURL(objectUrl);
+
+			if (image.naturalWidth > 5000 || image.naturalHeight > 5000) {
+				showStatus("画像サイズが大きすぎます。幅と高さが5000px以内の画像を選択してください。");
+				return;
+			}
+
+			var canvas = document.createElement("canvas");
+			canvas.width = image.naturalWidth;
+			canvas.height = image.naturalHeight;
+			var context = canvas.getContext("2d", { willReadFrequently: true });
+			if (!context) {
+				showStatus("画像を加工できませんでした。");
+				return;
+			}
+
+			try {
+				context.drawImage(image, 0, 0);
+				var pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+			} catch (error) {
+				showStatus("画像を加工できませんでした。ブラウザで開ける形式の画像を選択してください。");
+				return;
+			}
+
+			var loopCount = Math.floor((canvas.width * canvas.height) / 30);
+			var text = "A";
+			var drawIndex = 0;
+			var batchSize = 1000;
+
+			function drawNextBatch() {
+				var batchEnd = Math.min(drawIndex + batchSize, loopCount);
+				for (; drawIndex < batchEnd; drawIndex++) {
+					var x = Math.floor(Math.random() * canvas.width);
+					var y = Math.floor(Math.random() * canvas.height);
+					var pixelIndex = (y * canvas.width + x) * 4;
+					var red = pixels[pixelIndex];
+					var green = pixels[pixelIndex + 1];
+					var blue = pixels[pixelIndex + 2];
+					var size = Math.floor(Math.random() * 26) + 5;
+
+					context.fillStyle = "rgb(" + red + "," + green + "," + blue + ")";
+					context.font = size + "px ABE";
+					context.textBaseline = "alphabetic";
+					context.fillText(text, x, y);
+					text = text === "A" ? "B" : "A";
+				}
+
+				if (drawIndex < loopCount) {
+					showStatus("加工中です... " +
+						Math.floor((drawIndex / loopCount) * 100) + "%");
+					setTimeout(drawNextBatch, 0);
+					return;
+				}
+
+				canvas.toBlob(function (blob) {
+					if (!blob) {
+						showStatus("PNG画像の生成に失敗しました。");
+						return;
+					}
+
+					if (processedBlobUrl) {
+						URL.revokeObjectURL(processedBlobUrl);
+					}
+					processedBlobUrl = URL.createObjectURL(blob);
+
+					downloadLink.href = processedBlobUrl;
+					downloadLink.download = "abe-processed.png";
+					downloadLink.style.display = "inline";
+					showButton.style.display = "inline";
+					showStatus("加工が完了しました。");
+				}, "image/png");
+			}
+
+			document.fonts.load("30px ABE").then(function () {
+				drawNextBatch();
+			}, function () {
+				showStatus("abea.ttfを読み込めませんでした。");
+			});
+		};
+
+		image.onerror = function () {
+			URL.revokeObjectURL(objectUrl);
+			showStatus("画像を読み込めませんでした。");
+		};
+
+		image.src = objectUrl;
+		showStatus("加工中です...");
+	};
+}());
+</script>
 </body>
 </html>
