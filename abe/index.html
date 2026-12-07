@@ -3,7 +3,7 @@
 <head>
 <meta http-equiv="content-type" content="text/html; charset=utf-8">
 <title>くそみそジェネレーター</title>
-<link rel="stylesheet" type="text/css" href="abe.css?20261207">
+<link rel="stylesheet" type="text/css" href="abe.css?20261207-3">
 </head>
 <body>
 	<div class="canvas">
@@ -170,7 +170,13 @@
 				}, "image/png");
 			}
 
-			document.fonts.load("30px ABE").then(function () {
+			document.fonts.load("30px ABE", "AB").then(function (fonts) {
+				if (!fonts.some(function (font) {
+					return font.status === "loaded";
+				})) {
+					showStatus("abea.ttfが読み込めません。abe.cssと同じフォルダに配置してください。");
+					return;
+				}
 				drawNextBatch();
 			}, function () {
 				showStatus("abea.ttfを読み込めませんでした。");
